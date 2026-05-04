@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Welcome — Anatomy Exam Prep</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Dancing+Script:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    background: #0d0810;
+    color: #f5eee8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    overflow: hidden;
+    position: relative;
+  }
+  .bg-layer {
+    position: fixed; inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 30% 40%, #1a0a1e 0%, #0d0810 60%, #050305 100%);
+    z-index: 0;
+  }
+  .petals { position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+  .petal { position: absolute; opacity: 0; animation: fall linear infinite; }
+  @keyframes fall {
+    0%   { transform: translateY(-20px) rotate(0deg); opacity: 0; }
+    10%  { opacity: 0.6; }
+    90%  { opacity: 0.4; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+  .stars { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
+  .star {
+    position: absolute; border-radius: 50%; background: #fff;
+    animation: twinkle ease-in-out infinite;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.1; transform: scale(1); }
+    50%       { opacity: 0.8; transform: scale(1.5); }
+  }
+  .card {
+    position: relative; z-index: 10;
+    display: flex; flex-direction: column; align-items: center;
+    max-width: 520px; width: 95%;
+    padding: 20px 20px 50px;
+    text-align: center;
+  }
+  .ornament {
+    font-size: 18px; color: #c9a96e; letter-spacing: 18px;
+    margin-bottom: 22px;
+    animation: shimmer 3s ease-in-out infinite 0.3s both;
+  }
+  @keyframes shimmer {
+    0%, 100% { color: #c9a96e; opacity: 0.7; }
+    50%       { color: #f0d090; opacity: 1; }
+  }
+  .photo-wrap {
+    position: relative; width: 220px; height: 220px;
+    margin: 0 auto 28px;
+    opacity: 0;
+    animation: riseIn 1.2s cubic-bezier(0.4,0,0.2,1) 0.5s forwards;
+  }
+  @keyframes riseIn {
+    from { opacity: 0; transform: translateY(30px) scale(0.9); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .photo-ring {
+    position: absolute; inset: -12px; border-radius: 50%;
+    border: 1.5px solid transparent;
+    border-top-color: #c9a96e; border-right-color: #f0d090; border-bottom-color: #c9a96e;
+    animation: spin 8s linear infinite;
+  }
+  .photo-ring-2 {
+    position: absolute; inset: -18px; border-radius: 50%;
+    border: 0.5px dashed rgba(201,169,110,0.35);
+    animation: spin 14s linear infinite reverse;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .photo-glow {
+    position: absolute; inset: -30px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(201,169,110,0.18) 0%, transparent 70%);
+    animation: pulse 4s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 0.7; }
+    50%       { transform: scale(1.08); opacity: 1; }
+  }
+  .photo-frame {
+    position: absolute; inset: 0; border-radius: 50%; overflow: hidden;
+    border: 3px solid rgba(201,169,110,0.6);
+    box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+  }
+  .photo-frame img { width: 100%; height: 100%; object-fit: cover; object-position: center 8%; display: block; }
+  .rose {
+    position: absolute; font-size: 18px;
+    filter: drop-shadow(0 0 6px rgba(201,100,100,0.5));
+    animation: floatRose 3s ease-in-out infinite;
+  }
+  .rose-tl { top: -4px; left: -4px; animation-delay: 0s; }
+  .rose-tr { top: -4px; right: -4px; animation-delay: 0.7s; }
+  .rose-bl { bottom: -4px; left: -4px; animation-delay: 1.4s; }
+  .rose-br { bottom: -4px; right: -4px; animation-delay: 2.1s; }
+  @keyframes floatRose {
+    0%, 100% { transform: scale(1) rotate(-5deg); }
+    50%       { transform: scale(1.15) rotate(5deg); }
+  }
+  .greeting {
+    font-family: 'Dancing Script', cursive; font-size: 1.25rem;
+    color: #c9a96e; letter-spacing: 0.06em; margin-bottom: 8px;
+    opacity: 0; animation: fadeUp 0.8s ease 1.4s forwards;
+  }
+  .title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 2.4rem; font-weight: 700; line-height: 1.15;
+    color: #f9f2ea; margin-bottom: 14px;
+    opacity: 0; animation: fadeUp 0.8s ease 1.6s forwards;
+  }
+  .title em { font-style: italic; color: #e8c97a; }
+  .subtitle {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem; font-weight: 300; color: rgba(245,238,232,0.6);
+    line-height: 1.8; letter-spacing: 0.03em; margin-bottom: 8px;
+    opacity: 0; animation: fadeUp 0.8s ease 1.8s forwards;
+  }
+  .divider {
+    display: flex; align-items: center; gap: 14px;
+    margin: 20px auto 24px; width: 70%;
+    opacity: 0; animation: fadeUp 0.8s ease 2s forwards;
+  }
+  .divider-line {
+    flex: 1; height: 0.5px;
+    background: linear-gradient(90deg, transparent, rgba(201,169,110,0.5), transparent);
+  }
+  .divider-diamond { font-size: 10px; color: #c9a96e; }
+  .verse {
+    font-family: 'Cormorant Garamond', serif; font-style: italic;
+    font-size: 1rem; color: rgba(201,169,110,0.75);
+    line-height: 1.9; margin-bottom: 32px;
+    opacity: 0; animation: fadeUp 0.8s ease 2.1s forwards;
+  }
+  .cta-wrap { opacity: 0; animation: fadeUp 0.8s ease 2.4s forwards; }
+  .cta-btn {
+    position: relative; display: inline-flex; align-items: center; gap: 12px;
+    padding: 15px 44px;
+    background: transparent;
+    border: 1.5px solid rgba(201,169,110,0.7);
+    border-radius: 60px;
+    color: #f0d090;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.15rem; letter-spacing: 0.15em;
+    cursor: pointer; text-decoration: none;
+    transition: all 0.4s cubic-bezier(0.4,0,0.2,1);
+    overflow: hidden;
+  }
+  .cta-btn::before {
+    content: ''; position: absolute; inset: 0; border-radius: 60px;
+    background: linear-gradient(135deg, rgba(201,169,110,0.15), rgba(240,208,144,0.05));
+    opacity: 0; transition: opacity 0.4s ease;
+  }
+  .cta-btn:hover {
+    border-color: #f0d090; color: #fff8ea;
+    transform: translateY(-3px);
+    box-shadow: 0 0 30px rgba(201,169,110,0.25), 0 8px 30px rgba(0,0,0,0.4);
+  }
+  .cta-btn:hover::before { opacity: 1; }
+  .cta-btn::after {
+    content: ''; position: absolute; top: 0; left: -100%;
+    width: 60%; height: 100%;
+    background: linear-gradient(120deg, transparent, rgba(255,255,255,0.1), transparent);
+    transition: left 0.5s ease;
+  }
+  .cta-btn:hover::after { left: 150%; }
+  .arrow { font-size: 18px; transition: transform 0.3s ease; }
+  .cta-btn:hover .arrow { transform: translateX(4px); }
+  .footer-note {
+    margin-top: 24px; font-size: 0.75rem;
+    color: rgba(255,255,255,0.18); letter-spacing: 0.18em; text-transform: uppercase;
+    opacity: 0; animation: fadeUp 0.8s ease 2.8s forwards;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @media (max-height: 700px) {
+    .photo-wrap { width: 160px; height: 160px; margin-bottom: 18px; }
+    .title { font-size: 1.9rem; }
+    body { overflow-y: auto; }
+    html { overflow: auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-layer"></div>
+<div class="stars" id="stars"></div>
+<div class="petals" id="petals"></div>
+
+<div class="card">
+  <div class="ornament">✦ ✦ ✦</div>
+
+  <div class="photo-wrap">
+    <div class="photo-glow"></div>
+    <div class="photo-ring"></div>
+    <div class="photo-ring-2"></div>
+    <div class="photo-frame">
+      <img src="photo_5915615584324357540_y.jpg" alt="Portrait">
+    </div>
+    <span class="rose rose-tl">🌹</span>
+    <span class="rose rose-tr">🌹</span>
+    <span class="rose rose-bl">🌹</span>
+    <span class="rose rose-br">🌹</span>
+  </div>
+
+  <div class="greeting">With love &amp; dedication</div>
+
+  <h1 class="title">Welcome,<br><em>My Queen</em></h1>
+
+  <p class="subtitle">
+    Your journey through the wonders of the human body begins here —<br>
+    each structure a masterpiece, each system a love letter from nature.
+  </p>
+
+  <div class="divider">
+    <div class="divider-line"></div>
+    <span class="divider-diamond">❧</span>
+    <div class="divider-line"></div>
+  </div>
+
+  <p class="verse">
+    "The body is a universe of secrets,<br>
+    and you are about to learn its language."
+  </p>
+
+  <div class="cta-wrap">
+    <a href="anatomy_exam.html" class="cta-btn">
+      Begin the Examination
+      <span class="arrow">→</span>
+    </a>
+  </div>
+
+  <div class="footer-note">Anatomy Exam Preparation &nbsp;·&nbsp; 50 Questions</div>
+</div>
+
+<script>
+  const starsEl = document.getElementById('stars');
+  for (let i = 0; i < 90; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() > 0.8 ? 3 : 2;
+    s.style.cssText = `left:${Math.random()*100}%;top:${Math.random()*100}%;width:${size}px;height:${size}px;animation-duration:${2+Math.random()*4}s;animation-delay:${Math.random()*5}s;opacity:${0.1+Math.random()*0.4};`;
+    starsEl.appendChild(s);
+  }
+  const petalsEl = document.getElementById('petals');
+  const colors = ['#c9506a','#e87090','#d4608a','#f0a0b0','#c94070'];
+  for (let i = 0; i < 22; i++) {
+    const p = document.createElement('div');
+    p.className = 'petal';
+    const w = 6 + Math.random()*8, h = 9 + Math.random()*10;
+    const br = Math.random() > 0.5 ? '50% 0 50% 0' : '0 50% 0 50%';
+    p.style.cssText = `left:${Math.random()*100}%;top:${-20-Math.random()*60}px;width:${w}px;height:${h}px;background:${colors[Math.floor(Math.random()*colors.length)]};border-radius:${br};animation-duration:${7+Math.random()*10}s;animation-delay:${Math.random()*10}s;`;
+    petalsEl.appendChild(p);
+  }
+</script>
+</body>
+</html>

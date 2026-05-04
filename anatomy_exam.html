@@ -1,0 +1,1643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anatomy Exam Prep — Interactive Study Tool</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alike+Angular&family=Gravitas+One&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0d14;
+  --bg2: #0f1420;
+  --bg3: #141926;
+  --surface: #1a2035;
+  --surface2: #212840;
+  --border: #2a3555;
+  --border2: #354070;
+  --accent: #4f9cf9;
+  --accent2: #7cb8ff;
+  --accent-glow: rgba(79,156,249,0.15);
+  --gold: #f5c842;
+  --gold-dim: rgba(245,200,66,0.12);
+  --green: #3ecf8e;
+  --green-dim: rgba(62,207,142,0.12);
+  --red: #f1505a;
+  --red-dim: rgba(241,80,90,0.12);
+  --text: #e8edf8;
+  --text2: #8fa3cc;
+  --text3: #4f6490;
+  --radius: 12px;
+  --radius2: 8px;
+  --trans: all 0.22s cubic-bezier(0.4,0,0.2,1);
+}
+.light {
+  --bg: #f0f4fc;
+  --bg2: #e8eef9;
+  --bg3: #dde5f5;
+  --surface: #ffffff;
+  --surface2: #f5f7ff;
+  --border: #c8d5ef;
+  --border2: #b0c2e4;
+  --accent: #2563eb;
+  --accent2: #3b82f6;
+  --accent-glow: rgba(37,99,235,0.1);
+  --gold: #d97706;
+  --gold-dim: rgba(217,119,6,0.1);
+  --green: #059669;
+  --green-dim: rgba(5,150,105,0.1);
+  --red: #dc2626;
+  --red-dim: rgba(220,38,38,0.1);
+  --text: #0f172a;
+  --text2: #334155;
+  --text3: #64748b;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Crimson Pro',Georgia,serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+  line-height:1.6;
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+/* LAYOUT */
+.app-grid{
+  display:grid;
+  grid-template-columns:260px 1fr 320px;
+  grid-template-rows:64px 1fr;
+  height:100vh;
+  grid-template-areas:
+    "header header header"
+    "sidebar main viewer";
+}
+@media(max-width:1100px){
+  .app-grid{grid-template-columns:220px 1fr 0;grid-template-areas:"header header header""sidebar main main"}
+  .viewer-panel{display:none!important}
+  .viewer-toggle-btn{display:flex!important}
+}
+@media(max-width:700px){
+  .app-grid{grid-template-columns:0 1fr;grid-template-areas:"header header""main main"}
+  .sidebar{display:none!important}
+  .sidebar-toggle-btn{display:flex!important}
+}
+
+/* HEADER */
+header{
+  grid-area:header;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 24px;
+  background:var(--bg2);
+  border-bottom:1px solid var(--border);
+  position:sticky;top:0;z-index:100;
+  backdrop-filter:blur(12px);
+}
+.logo{
+  display:flex;align-items:center;gap:12px;
+  font-family:'Syne',sans-serif;
+  font-weight:800;font-size:1.1rem;
+  letter-spacing:-0.02em;
+  color:var(--text);
+}
+.logo-icon{
+  width:32px;height:32px;
+  background:linear-gradient(135deg,var(--accent),#a78bfa);
+  border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;
+}
+.header-right{display:flex;align-items:center;gap:12px}
+.search-wrap{
+  position:relative;
+}
+.search-input{
+  background:var(--surface);
+  border:1px solid var(--border);
+  color:var(--text);
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.78rem;
+  padding:8px 12px 8px 36px;
+  border-radius:var(--radius2);
+  width:200px;
+  outline:none;
+  transition:var(--trans);
+}
+.search-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+.search-icon{
+  position:absolute;left:10px;top:50%;transform:translateY(-50%);
+  color:var(--text3);font-size:14px;pointer-events:none;
+}
+.icon-btn{
+  background:var(--surface);
+  border:1px solid var(--border);
+  color:var(--text2);
+  width:36px;height:36px;
+  border-radius:var(--radius2);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;
+  transition:var(--trans);
+  font-size:16px;
+}
+.icon-btn:hover{background:var(--surface2);border-color:var(--border2);color:var(--text)}
+.viewer-toggle-btn,.sidebar-toggle-btn{display:none}
+
+/* SCORE BAR */
+.score-bar{
+  display:flex;align-items:center;gap:16px;
+  padding:6px 16px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.75rem;
+}
+.score-item{display:flex;align-items:center;gap:6px;color:var(--text2)}
+.score-num{font-weight:500;color:var(--text)}
+.score-num.green{color:var(--green)}
+.score-num.gold{color:var(--gold)}
+.score-num.red{color:var(--red)}
+
+/* SIDEBAR */
+.sidebar{
+  grid-area:sidebar;
+  background:var(--bg2);
+  border-right:1px solid var(--border);
+  overflow-y:auto;
+  padding:16px 0;
+  display:flex;flex-direction:column;gap:0;
+}
+.sidebar-section{margin-bottom:4px}
+.section-label{
+  font-family:'Syne',sans-serif;
+  font-size:0.65rem;
+  font-weight:700;
+  letter-spacing:0.12em;
+  text-transform:uppercase;
+  color:var(--text3);
+  padding:8px 20px 4px;
+}
+.nav-item{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 20px;
+  cursor:pointer;
+  transition:var(--trans);
+  border-left:2px solid transparent;
+  font-size:0.88rem;
+  color:var(--text2);
+  position:relative;
+}
+.nav-item:hover{background:var(--surface);color:var(--text);border-left-color:var(--border2)}
+.nav-item.active{background:var(--accent-glow);color:var(--accent);border-left-color:var(--accent)}
+.nav-badge{
+  margin-left:auto;
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.7rem;
+  background:var(--surface2);
+  color:var(--text3);
+  padding:1px 6px;
+  border-radius:99px;
+  border:1px solid var(--border);
+}
+.nav-item.active .nav-badge{background:var(--accent-glow);color:var(--accent);border-color:var(--accent)}
+.nav-dot{width:6px;height:6px;border-radius:50%;background:var(--text3);flex-shrink:0}
+.nav-item.answered .nav-dot{background:var(--green)}
+.nav-item.incorrect .nav-dot{background:var(--red)}
+.nav-item.marked .nav-dot{background:var(--gold)}
+
+.sidebar-mode-btn{
+  margin:16px 16px 0;
+  padding:10px;
+  background:linear-gradient(135deg,rgba(79,156,249,0.15),rgba(167,139,250,0.15));
+  border:1px solid var(--border2);
+  border-radius:var(--radius);
+  cursor:pointer;
+  transition:var(--trans);
+  text-align:center;
+  font-family:'Syne',sans-serif;
+  font-size:0.8rem;
+  font-weight:700;
+  color:var(--accent2);
+  letter-spacing:0.05em;
+}
+.sidebar-mode-btn:hover{background:linear-gradient(135deg,rgba(79,156,249,0.25),rgba(167,139,250,0.25))}
+
+.sidebar-divider{height:1px;background:var(--border);margin:12px 16px}
+
+.review-btn{
+  margin:0 16px;
+  padding:9px;
+  background:var(--gold-dim);
+  border:1px solid rgba(245,200,66,0.3);
+  border-radius:var(--radius2);
+  cursor:pointer;
+  transition:var(--trans);
+  text-align:center;
+  font-family:'Syne',sans-serif;
+  font-size:0.75rem;
+  font-weight:700;
+  color:var(--gold);
+  display:flex;align-items:center;justify-content:center;gap:6px;
+}
+.review-btn:hover{background:rgba(245,200,66,0.2)}
+
+/* MAIN */
+main{
+  grid-area:main;
+  overflow-y:auto;
+  padding:28px;
+  display:flex;flex-direction:column;gap:0;
+}
+
+/* SECTION HEADER */
+.section-header{
+  display:flex;align-items:flex-start;gap:16px;
+  margin-bottom:28px;
+}
+.section-icon-big{
+  width:52px;height:52px;flex-shrink:0;
+  background:var(--accent-glow);
+  border:1px solid var(--border2);
+  border-radius:14px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:24px;
+}
+.section-title{
+  font-family:'Syne',sans-serif;
+  font-size:1.5rem;
+  font-weight:800;
+  color:var(--text);
+  letter-spacing:-0.02em;
+  line-height:1.2;
+}
+.section-desc{
+  font-size:0.9rem;
+  color:var(--text3);
+  margin-top:2px;
+}
+
+/* PROGRESS */
+.progress-wrap{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:16px 20px;
+  margin-bottom:24px;
+  display:flex;align-items:center;gap:20px;
+}
+.progress-bar-outer{flex:1;height:6px;background:var(--bg3);border-radius:3px;overflow:hidden}
+.progress-bar-inner{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--accent),#a78bfa);transition:width 0.4s ease}
+.progress-label{font-family:'JetBrains Mono',monospace;font-size:0.75rem;color:var(--text3);white-space:nowrap}
+
+/* QUESTION CARD */
+.q-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:28px;
+  margin-bottom:20px;
+  position:relative;
+  transition:var(--trans);
+  animation:fadeSlide 0.3s ease both;
+}
+@keyframes fadeSlide{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.q-card:hover{border-color:var(--border2)}
+.q-card.answered-correct{border-color:rgba(62,207,142,0.4);background:linear-gradient(135deg,var(--surface),rgba(62,207,142,0.04))}
+.q-card.answered-wrong{border-color:rgba(241,80,90,0.4);background:linear-gradient(135deg,var(--surface),rgba(241,80,90,0.04))}
+
+.q-meta{
+  display:flex;align-items:center;gap:10px;
+  margin-bottom:14px;
+}
+.q-num{
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.72rem;
+  font-weight:500;
+  color:var(--text3);
+}
+.q-tag{
+  font-family:'Syne',sans-serif;
+  font-size:0.65rem;
+  font-weight:700;
+  letter-spacing:0.08em;
+  text-transform:uppercase;
+  padding:2px 8px;
+  border-radius:99px;
+  border:1px solid;
+}
+.q-tag.truefalse{color:var(--accent);border-color:rgba(79,156,249,0.4);background:var(--accent-glow)}
+.q-tag.mcq{color:#a78bfa;border-color:rgba(167,139,250,0.4);background:rgba(167,139,250,0.1)}
+.q-tag.fillblank{color:var(--gold);border-color:rgba(245,200,66,0.4);background:var(--gold-dim)}
+.q-tag.shortanswer{color:var(--green);border-color:rgba(62,207,142,0.4);background:var(--green-dim)}
+.mark-btn{
+  margin-left:auto;
+  background:none;border:none;cursor:pointer;
+  color:var(--text3);font-size:16px;
+  transition:var(--trans);
+  padding:4px;border-radius:4px;
+}
+.mark-btn:hover{color:var(--gold)}
+.mark-btn.marked{color:var(--gold)}
+
+.q-stem{
+  font-size:1.08rem;
+  color:var(--text);
+  line-height:1.65;
+  margin-bottom:20px;
+}
+.q-blank{
+  display:inline-block;
+  width:140px;
+  border-bottom:2px solid var(--accent);
+  margin:0 4px;
+  vertical-align:bottom;
+}
+
+/* T/F BUTTONS */
+.tf-buttons{display:flex;gap:12px;flex-wrap:wrap}
+.tf-btn{
+  flex:1;min-width:120px;
+  padding:14px 20px;
+  border-radius:var(--radius2);
+  border:1px solid var(--border2);
+  background:var(--surface2);
+  color:var(--text2);
+  font-family:'Syne',sans-serif;
+  font-size:0.9rem;
+  font-weight:700;
+  cursor:pointer;
+  transition:var(--trans);
+  letter-spacing:0.05em;
+}
+.tf-btn:hover:not(:disabled){background:var(--accent-glow);border-color:var(--accent);color:var(--accent)}
+.tf-btn:disabled{cursor:default}
+.tf-btn.correct{background:var(--green-dim);border-color:var(--green);color:var(--green)}
+.tf-btn.wrong{background:var(--red-dim);border-color:var(--red);color:var(--red)}
+.tf-btn.selected-correct{background:var(--green-dim);border-color:var(--green);color:var(--green)}
+.tf-btn.selected-wrong{background:var(--red-dim);border-color:var(--red);color:var(--red)}
+
+/* MCQ OPTIONS */
+.mcq-options{display:flex;flex-direction:column;gap:10px}
+.mcq-opt{
+  display:flex;align-items:flex-start;gap:14px;
+  padding:14px 18px;
+  border-radius:var(--radius2);
+  border:1px solid var(--border);
+  background:var(--surface2);
+  cursor:pointer;
+  transition:var(--trans);
+  font-size:0.95rem;
+  color:var(--text2);
+  line-height:1.5;
+}
+.mcq-opt:hover:not(.disabled){border-color:var(--accent);background:var(--accent-glow);color:var(--text)}
+.mcq-opt.disabled{cursor:default}
+.mcq-opt.correct{border-color:var(--green);background:var(--green-dim);color:var(--green)}
+.mcq-opt.wrong{border-color:var(--red);background:var(--red-dim);color:var(--red)}
+.opt-letter{
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.75rem;
+  font-weight:500;
+  color:var(--text3);
+  flex-shrink:0;
+  margin-top:2px;
+  transition:var(--trans);
+}
+.mcq-opt.correct .opt-letter{color:var(--green)}
+.mcq-opt.wrong .opt-letter{color:var(--red)}
+
+/* FILL BLANK */
+.fill-row{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch}
+.fill-input{
+  flex:1;min-width:200px;
+  background:var(--bg3);
+  border:1px solid var(--border2);
+  border-radius:var(--radius2);
+  color:var(--text);
+  font-family:'Crimson Pro',serif;
+  font-size:1rem;
+  padding:12px 16px;
+  outline:none;
+  transition:var(--trans);
+}
+.fill-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+.fill-input:disabled{opacity:0.7}
+.submit-btn{
+  padding:12px 22px;
+  background:var(--accent);
+  border:none;
+  border-radius:var(--radius2);
+  color:#fff;
+  font-family:'Syne',sans-serif;
+  font-size:0.85rem;
+  font-weight:700;
+  cursor:pointer;
+  transition:var(--trans);
+  letter-spacing:0.05em;
+  white-space:nowrap;
+}
+.submit-btn:hover:not(:disabled){background:var(--accent2);transform:translateY(-1px)}
+.submit-btn:disabled{opacity:0.5;cursor:default;transform:none}
+
+/* SHORT ANSWER */
+.short-area{
+  width:100%;
+  background:var(--bg3);
+  border:1px solid var(--border2);
+  border-radius:var(--radius2);
+  color:var(--text);
+  font-family:'Crimson Pro',serif;
+  font-size:1rem;
+  padding:14px 16px;
+  outline:none;
+  resize:vertical;
+  min-height:100px;
+  transition:var(--trans);
+  margin-bottom:12px;
+}
+.short-area:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+.show-answer-btn{
+  padding:10px 18px;
+  background:var(--green-dim);
+  border:1px solid rgba(62,207,142,0.4);
+  border-radius:var(--radius2);
+  color:var(--green);
+  font-family:'Syne',sans-serif;
+  font-size:0.82rem;
+  font-weight:700;
+  cursor:pointer;
+  transition:var(--trans);
+  letter-spacing:0.04em;
+}
+.show-answer-btn:hover{background:rgba(62,207,142,0.2)}
+
+/* EXPLANATION */
+.explanation{
+  margin-top:18px;
+  padding:16px 20px;
+  background:var(--bg3);
+  border-left:3px solid var(--accent);
+  border-radius:0 var(--radius2) var(--radius2) 0;
+  font-size:0.92rem;
+  color:var(--text2);
+  line-height:1.7;
+  animation:fadeIn 0.3s ease;
+}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.explanation strong{color:var(--text);font-weight:600}
+.expl-label{
+  font-family:'Syne',sans-serif;
+  font-size:0.65rem;
+  font-weight:700;
+  letter-spacing:0.1em;
+  text-transform:uppercase;
+  color:var(--accent);
+  margin-bottom:6px;
+  display:block;
+}
+.model-answer{
+  margin-top:12px;
+  padding:14px 16px;
+  background:var(--green-dim);
+  border:1px solid rgba(62,207,142,0.3);
+  border-radius:var(--radius2);
+  color:var(--text);
+  font-size:0.92rem;
+  line-height:1.7;
+}
+.model-answer-label{
+  font-family:'Syne',sans-serif;
+  font-size:0.65rem;
+  font-weight:700;
+  letter-spacing:0.1em;
+  text-transform:uppercase;
+  color:var(--green);
+  margin-bottom:6px;
+  display:block;
+}
+.correct-ans-reveal{
+  margin-top:10px;
+  font-size:0.88rem;
+  color:var(--red);
+  font-family:'JetBrains Mono',monospace;
+}
+.correct-ans-reveal span{color:var(--green)}
+
+/* FEEDBACK BADGE */
+.feedback-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:6px 14px;
+  border-radius:99px;
+  font-family:'Syne',sans-serif;
+  font-size:0.8rem;
+  font-weight:700;
+  margin-top:14px;
+  letter-spacing:0.04em;
+}
+.feedback-badge.correct{background:var(--green-dim);color:var(--green);border:1px solid rgba(62,207,142,0.4)}
+.feedback-badge.wrong{background:var(--red-dim);color:var(--red);border:1px solid rgba(241,80,90,0.4)}
+
+/* 3D VIEWER */
+.viewer-panel{
+  grid-area:viewer;
+  background:var(--bg2);
+  border-left:1px solid var(--border);
+  display:flex;flex-direction:column;
+  overflow:hidden;
+}
+.viewer-header{
+  padding:14px 16px;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.viewer-title{
+  font-family:'Syne',sans-serif;
+  font-size:0.8rem;
+  font-weight:700;
+  color:var(--text2);
+  letter-spacing:0.06em;
+  text-transform:uppercase;
+}
+.viewer-system{
+  font-size:0.75rem;
+  color:var(--accent);
+  font-family:'JetBrains Mono',monospace;
+}
+#three-canvas{width:100%!important;flex:1;display:block;cursor:grab}
+#three-canvas:active{cursor:grabbing}
+.viewer-controls{
+  padding:10px 14px;
+  border-top:1px solid var(--border);
+  display:flex;gap:8px;flex-wrap:wrap;
+}
+.viewer-ctrl-btn{
+  padding:5px 10px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:6px;
+  color:var(--text3);
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.7rem;
+  cursor:pointer;
+  transition:var(--trans);
+}
+.viewer-ctrl-btn:hover{color:var(--text);border-color:var(--border2)}
+.viewer-info{
+  padding:10px 14px;
+  font-size:0.78rem;
+  color:var(--text3);
+  border-top:1px solid var(--border);
+  font-style:italic;
+}
+
+/* MODAL */
+.modal-overlay{
+  position:fixed;inset:0;
+  background:rgba(10,13,20,0.85);
+  backdrop-filter:blur(8px);
+  z-index:1000;
+  display:flex;align-items:center;justify-content:center;
+  padding:20px;
+  animation:fadeIn 0.2s ease;
+}
+.modal{
+  background:var(--bg2);
+  border:1px solid var(--border2);
+  border-radius:16px;
+  padding:32px;
+  max-width:560px;width:100%;
+  position:relative;
+  max-height:90vh;
+  overflow-y:auto;
+}
+.modal-title{
+  font-family:'Syne',sans-serif;
+  font-size:1.3rem;
+  font-weight:800;
+  margin-bottom:8px;
+  color:var(--text);
+}
+.modal-subtitle{color:var(--text3);font-size:0.9rem;margin-bottom:24px}
+.modal-close{
+  position:absolute;top:16px;right:16px;
+  background:var(--surface);border:1px solid var(--border);
+  color:var(--text2);width:32px;height:32px;
+  border-radius:8px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;transition:var(--trans);
+}
+.modal-close:hover{background:var(--red-dim);border-color:var(--red);color:var(--red)}
+.results-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+.result-card{
+  padding:16px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius2);
+  text-align:center;
+}
+.result-num{font-size:2rem;font-weight:300;font-family:'Syne',sans-serif;line-height:1}
+.result-label{font-size:0.78rem;color:var(--text3);margin-top:4px;font-family:'JetBrains Mono',monospace}
+.quiz-start-btn{
+  width:100%;padding:14px;
+  background:linear-gradient(135deg,var(--accent),#a78bfa);
+  border:none;border-radius:var(--radius2);
+  color:#fff;font-family:'Syne',sans-serif;font-size:0.95rem;font-weight:700;
+  cursor:pointer;transition:var(--trans);letter-spacing:0.04em;
+}
+.quiz-start-btn:hover{opacity:0.9;transform:translateY(-1px)}
+
+/* VIEWER MODAL */
+.viewer-modal-overlay{
+  position:fixed;inset:0;
+  background:rgba(10,13,20,0.9);
+  backdrop-filter:blur(12px);
+  z-index:999;
+  display:flex;align-items:center;justify-content:center;
+  padding:20px;
+}
+.viewer-modal{
+  background:var(--bg2);
+  border:1px solid var(--border2);
+  border-radius:16px;
+  width:min(600px,95vw);
+  height:min(500px,85vh);
+  display:flex;flex-direction:column;
+  overflow:hidden;
+  position:relative;
+}
+.viewer-modal-header{
+  padding:14px 16px;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+
+/* EMPTY / SEARCH */
+.empty-state{
+  text-align:center;padding:60px 20px;
+  color:var(--text3);
+}
+.empty-state h3{font-family:'Syne',sans-serif;font-size:1.1rem;color:var(--text2);margin-bottom:8px}
+
+/* QUIZ MODE BANNER */
+.quiz-banner{
+  background:linear-gradient(135deg,rgba(79,156,249,0.15),rgba(167,139,250,0.1));
+  border:1px solid var(--border2);
+  border-radius:var(--radius);
+  padding:14px 20px;
+  margin-bottom:20px;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:12px;
+}
+.quiz-banner-text{font-family:'Syne',sans-serif;font-size:0.85rem;font-weight:700;color:var(--accent2)}
+.exit-quiz-btn{
+  padding:7px 14px;
+  background:var(--red-dim);
+  border:1px solid rgba(241,80,90,0.4);
+  border-radius:6px;
+  color:var(--red);
+  font-family:'Syne',sans-serif;font-size:0.75rem;font-weight:700;
+  cursor:pointer;transition:var(--trans);
+}
+.exit-quiz-btn:hover{background:rgba(241,80,90,0.2)}
+
+/* SECTION TABS */
+.section-tabs{
+  display:flex;gap:6px;flex-wrap:wrap;
+  margin-bottom:24px;
+}
+.section-tab{
+  padding:7px 16px;
+  border-radius:var(--radius2);
+  border:1px solid var(--border);
+  background:var(--surface);
+  color:var(--text3);
+  font-family:'Syne',sans-serif;font-size:0.78rem;font-weight:700;
+  cursor:pointer;transition:var(--trans);letter-spacing:0.04em;
+}
+.section-tab:hover{border-color:var(--border2);color:var(--text2)}
+.section-tab.active{background:var(--accent-glow);border-color:var(--accent);color:var(--accent)}
+</style>
+</head>
+<body>
+
+<div class="app-grid" id="appGrid">
+  <!-- HEADER -->
+  <header>
+    <div class="logo">
+      <div class="logo-icon">🫀</div>
+      Anatomy Exam Prep
+    </div>
+    <div class="header-right">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" class="search-input" id="searchInput" placeholder="Search questions..." aria-label="Search questions">
+      </div>
+      <div class="score-bar" id="scoreBar">
+        <div class="score-item">✅ <span class="score-num green" id="scoreCorrect">0</span></div>
+        <div class="score-item">❌ <span class="score-num red" id="scoreWrong">0</span></div>
+        <div class="score-item">📊 <span class="score-num gold" id="scoreTotal">0/40</span></div>
+      </div>
+      <button class="icon-btn sidebar-toggle-btn" id="sidebarToggle" title="Toggle sidebar" aria-label="Toggle sidebar">☰</button>
+      <button class="icon-btn viewer-toggle-btn" id="viewerToggle" title="3D Viewer" aria-label="Open 3D viewer">🔬</button>
+      <button class="icon-btn" id="themeToggle" title="Toggle theme" aria-label="Toggle theme">🌙</button>
+    </div>
+  </header>
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar" id="sidebar" aria-label="Question navigation">
+    <button class="sidebar-mode-btn" id="quizModeBtn">⚡ Quiz Mode</button>
+    <div class="sidebar-divider"></div>
+    <button class="review-btn" id="reviewBtn">⭐ Marked for Review (<span id="reviewCount">0</span>)</button>
+    <div class="sidebar-divider"></div>
+
+    <div class="sidebar-section">
+      <div class="section-label">True / False</div>
+      <div id="nav-truefalse"></div>
+    </div>
+    <div class="sidebar-section">
+      <div class="section-label">Multiple Choice</div>
+      <div id="nav-mcq"></div>
+    </div>
+    <div class="sidebar-section">
+      <div class="section-label">Fill in the Blank</div>
+      <div id="nav-fillblank"></div>
+    </div>
+    <div class="sidebar-section">
+      <div class="section-label">Short Answer</div>
+      <div id="nav-shortanswer"></div>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <main id="mainArea" role="main">
+    <div id="mainContent"></div>
+  </main>
+
+  <!-- 3D VIEWER PANEL -->
+  <div class="viewer-panel" id="viewerPanel">
+    <div class="viewer-header">
+      <span class="viewer-title">3D Model</span>
+      <span class="viewer-system" id="viewerSystem">General Anatomy</span>
+    </div>
+    <canvas id="three-canvas"></canvas>
+    <div class="viewer-controls">
+      <button class="viewer-ctrl-btn" onclick="resetCamera()">↺ Reset</button>
+      <button class="viewer-ctrl-btn" onclick="toggleAutoRotate()">⟳ Auto</button>
+      <button class="viewer-ctrl-btn" onclick="cycleModel()">⇄ Next</button>
+    </div>
+    <div class="viewer-info" id="viewerInfo">Drag to rotate · Scroll to zoom</div>
+  </div>
+</div>
+
+<!-- QUIZ RESULTS MODAL -->
+<div class="modal-overlay" id="resultsModal" style="display:none" role="dialog" aria-label="Quiz results">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('resultsModal')" aria-label="Close">✕</button>
+    <div class="modal-title">Quiz Complete! 🎉</div>
+    <div class="modal-subtitle" id="resultsSubtitle"></div>
+    <div class="results-grid" id="resultsGrid"></div>
+    <button class="quiz-start-btn" onclick="closeModal('resultsModal');exitQuizMode()">Review Answers</button>
+  </div>
+</div>
+
+<!-- VIEWER MODAL (mobile) -->
+<div class="viewer-modal-overlay" id="viewerModal" style="display:none" role="dialog" aria-label="3D anatomy viewer">
+  <div class="viewer-modal">
+    <div class="viewer-modal-header">
+      <span class="viewer-title">3D Model</span>
+      <button class="icon-btn" onclick="closeModal('viewerModal')" aria-label="Close viewer">✕</button>
+    </div>
+    <canvas id="three-canvas-modal" style="flex:1;width:100%!important;cursor:grab"></canvas>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// =====================================================================
+// QUESTION DATA
+// =====================================================================
+const questions = [
+  // TRUE/FALSE
+  {id:1,section:'truefalse',stem:'In the anatomical position, the palms face posteriorly.',options:null,correctAnswer:false,explanation:'The anatomical position requires the body to be erect, eyes forward, upper limbs at sides with palms facing <strong>anteriorly</strong> (forward). If the palms faced posteriorly, the radius and ulna would be crossed (pronation), which is not the standard reference position.',system:'skeletal'},
+  {id:2,section:'truefalse',stem:'The right lung has two lobes and a cardiac notch.',options:null,correctAnswer:false,explanation:'The right lung has <strong>three</strong> lobes (upper, middle, lower) and a straight anterior border. The <strong>left</strong> lung has two lobes and a cardiac notch to accommodate the heart.',system:'respiratory'},
+  {id:3,section:'truefalse',stem:'All sympathetic and parasympathetic fibers to the esophagus are carried in the esophageal plexus.',options:null,correctAnswer:true,explanation:'The esophagus is innervated by parasympathetic and sympathetic fibers from the <strong>esophageal plexus</strong>. This plexus provides the autonomic nerve supply for the esophagus.',system:'digestive'},
+  {id:4,section:'truefalse',stem:'The superior pair of laryngeal folds (ventricular folds) is responsible for sound production.',options:null,correctAnswer:false,explanation:'The <strong>inferior</strong> pair, the true vocal cords, contain the vocalis muscle and produce sound. The superior pair (false vocal cords/ventricular folds) merely support the true cords.',system:'respiratory'},
+  {id:5,section:'truefalse',stem:'In a living person, the GI tract is longer than in a cadaver because the muscles maintain tonus.',options:null,correctAnswer:false,explanation:'The GI tract is about <strong>5–7 m in a living person</strong> and <strong>longer in a cadaver (7–9 m)</strong> because in the living state muscles are in tonus (slightly contracted), keeping the tract shorter.',system:'digestive'},
+  {id:6,section:'truefalse',stem:'Cardiac muscle fibers are connected by intercalated discs and are under voluntary control.',options:null,correctAnswer:false,explanation:'Cardiac muscle has intercalated discs but is under <strong>involuntary</strong> (autonomic) control, not voluntary. Skeletal muscle is voluntary.',system:'cardiovascular'},
+  {id:7,section:'truefalse',stem:'The oblique fissure is present in both the right and left lungs.',options:null,correctAnswer:true,explanation:'Both lungs have an <strong>oblique fissure</strong>. The right lung additionally has a horizontal fissure. So the oblique fissure is common to both.',system:'respiratory'},
+  {id:8,section:'truefalse',stem:'Lymphatic capillaries are found in bone marrow and the central nervous system.',options:null,correctAnswer:false,explanation:'Lymph capillaries are <strong>absent from bone, teeth, bone marrow, and the entire CNS</strong>. In the CNS, excess fluid drains via cerebrospinal fluid into the superior sagittal sinus.',system:'lymphatic'},
+  {id:9,section:'truefalse',stem:'The major duodenal papilla is the opening through which pancreatic juice and bile enter the duodenum.',options:null,correctAnswer:true,explanation:'The hepatopancreatic ampulla opens at the <strong>major duodenal papilla</strong>. This papilla is the entry point for both bile and pancreatic secretions into the small intestine.',system:'digestive'},
+  {id:10,section:'truefalse',stem:'Sesamoid bones are classified as irregular bones because of their sesame-seed shape.',options:null,correctAnswer:false,explanation:'Sesamoid bones (like the patella) are a special type of <strong>short bone</strong> that form within a tendon. Irregular bones are those like vertebrae and hip bones.',system:'skeletal'},
+
+  // MCQ
+  {id:11,section:'mcq',stem:'A patient is unable to breathe and a tracheostomy is performed. The tube is inserted between which tracheal rings?',options:['A. 1st and 2nd','B. 2nd and 3rd','C. 5th and 6th','D. At the carina'],correctAnswer:'B',explanation:'A tracheostomy is performed through the <strong>2nd or 3rd tracheal ring</strong>. This avoids higher structures like the thyroid gland. The carina is the internal ridge at the bifurcation, not a preferred tracheostomy site.',system:'respiratory'},
+  {id:12,section:'mcq',stem:'Which of the following cell types is responsible for secreting hydrochloric acid in the stomach?',options:['A. Chief (zymogenic) cells','B. Mucous neck cells','C. Parietal (oxyntic) cells','D. G cells'],correctAnswer:'C',explanation:'<strong>Parietal (oxyntic) cells</strong> secrete HCl and intrinsic factor. Chief cells secrete pepsinogen, mucous neck cells secrete mucus, and G cells secrete gastrin.',system:'digestive'},
+  {id:13,section:'mcq',stem:'If the mitral valve fails to close properly during ventricular systole, turbulent blood flow would be heard best at:',options:['A. 2nd intercostal space, right sternal margin','B. 2nd intercostal space, left sternal margin','C. 5th intercostal space, right sternal margin','D. 5th intercostal space, midclavicular line (apex)'],correctAnswer:'D',explanation:'The mitral valve is the left atrioventricular valve, and its sounds are heard at the <strong>heart apex</strong> (5th intercostal space, midclavicular line).',system:'cardiovascular'},
+  {id:14,section:'mcq',stem:'The space between the true vocal cords is known as the:',options:['A. Ventricular fold','B. Rima glottidis','C. Epiglottis','D. Carina'],correctAnswer:'B',explanation:'The space between the true vocal cords is known as <strong>rima glottidis</strong>. The ventricular fold is the false vocal cord. The epiglottis is a cartilage, and the carina is at the tracheal bifurcation.',system:'respiratory'},
+  {id:15,section:'mcq',stem:'Which layer of the heart wall is equivalent to the visceral layer of the serous pericardium?',options:['A. Endocardium','B. Myocardium','C. Epicardium','D. Fibrous pericardium'],correctAnswer:'C',explanation:'The <strong>epicardium</strong> is the visceral layer of the serous pericardium. The parietal layer lines the fibrous pericardium.',system:'cardiovascular'},
+  {id:16,section:'mcq',stem:'The left coronary artery typically gives off which of the following branches?',options:['A. Posterior interventricular branch','B. Marginal branch and SA nodal branch only','C. Anterior interventricular and circumflex branches','D. Right marginal branch and AV nodal branch'],correctAnswer:'C',explanation:'The left coronary artery branches into the <strong>anterior interventricular branch</strong> and <strong>circumflex branch</strong>. The posterior IV and AV nodal branches are from the right coronary artery.',system:'cardiovascular'},
+  {id:17,section:'mcq',stem:'After swallowing a caustic liquid, a child develops esophageal strictures. At which constriction is the burning the worst and strictures most likely to develop?',options:['A. Pharyngoesophageal junction','B. Crossing with aortic arch and left main bronchus','C. Cardiac sphincter','D. Throughout the esophagus equally'],correctAnswer:'B',explanation:'In caustic liquid ingestion, the worst burn and stricture development occurs at the <strong>second constriction</strong> — the crossing with the aortic arch and left main bronchus.',system:'digestive'},
+  {id:18,section:'mcq',stem:'Which of the following structures is part of the respiratory portion, where gas exchange occurs?',options:['A. Terminal bronchioles','B. Trachea','C. Alveolar ducts','D. Primary bronchi'],correctAnswer:'C',explanation:'The respiratory portion includes respiratory bronchioles, <strong>alveolar ducts</strong>, alveolar sacs, and alveoli. Terminal bronchioles are the final segment of the <em>conducting</em> portion.',system:'respiratory'},
+  {id:19,section:'mcq',stem:'The hepatic portal vein carries:',options:['A. Deoxygenated blood from the liver to the inferior vena cava','B. Oxygenated blood from the placenta to the fetus','C. Nutrient-rich blood from the stomach and intestines to the liver','D. Bile from the liver to the duodenum'],correctAnswer:'C',explanation:'The hepatic portal vein collects <strong>nutrient-rich blood</strong> from the GI tract and spleen and delivers it to the liver for processing.',system:'digestive'},
+  {id:20,section:'mcq',stem:'Which type of cartilage forms the C-shaped rings of the trachea?',options:['A. Elastic cartilage','B. Fibrocartilage','C. Hyaline cartilage','D. Articular cartilage'],correctAnswer:'C',explanation:'The trachea is composed of 16–20 incomplete rings of <strong>hyaline cartilage</strong> that resemble the letter "C".',system:'respiratory'},
+  {id:21,section:'mcq',stem:'The lumbar and intestinal lymph trunks drain into which structure?',options:['A. Right lymphatic duct','B. Thoracic duct, specifically the cisterna chyli','C. Subclavian veins directly','D. Jugular trunks'],correctAnswer:'B',explanation:'The thoracic duct\'s most inferior part, formed by the union of lumbar and intestinal trunks, is the <strong>cisterna chyli</strong> — the beginning of the thoracic duct.',system:'lymphatic'},
+  {id:22,section:'mcq',stem:'What is the primary function of the conchae (turbinates) in the nasal cavity?',options:['A. Gas exchange','B. Production of mucus only','C. Increasing surface area to warm, moisten, and filter air','D. Olfaction'],correctAnswer:'C',explanation:'The conchae cause turbulence and <strong>increase surface area</strong> for air conditioning — warming, moistening, and filtering. Gas exchange occurs in alveoli.',system:'respiratory'},
+  {id:23,section:'mcq',stem:'Which type of muscle tissue has fibers that are multinucleated with peripherally located nuclei?',options:['A. Cardiac muscle','B. Smooth muscle','C. Skeletal muscle','D. Both cardiac and skeletal'],correctAnswer:'C',explanation:'<strong>Skeletal muscle</strong> fibers are long, cylindrical, multinucleated, and the nuclei are <em>peripherally</em> located. Cardiac has a single central nucleus; smooth muscle also has a single central nucleus.',system:'muscular'},
+  {id:24,section:'mcq',stem:'The plane that divides the body into equal right and left halves is the:',options:['A. Coronal plane','B. Parasagittal plane','C. Median (midsagittal) plane','D. Transverse plane'],correctAnswer:'C',explanation:'The <strong>median plane</strong> (midsagittal) passes exactly through the midline, dividing the body into equal right and left halves. A parasagittal plane is parallel but off-center.',system:'general'},
+  {id:25,section:'mcq',stem:'The ventricular folds (false vocal cords) are important because they:',options:['A. Produce high-frequency sound','B. Support the true vocal cords','C. Act as the primary source of voice','D. Prevent food from entering the trachea'],correctAnswer:'B',explanation:'The false vocal cords (ventricular folds) <strong>support the true vocal cords</strong> and do not produce sound.',system:'respiratory'},
+  {id:26,section:'mcq',stem:'A patient is diagnosed with "hemothorax." This refers to:',options:['A. Inflammation of the bronchi','B. Excess fluid in the pleural cavity that is blood','C. Air in the thoracic cavity','D. Inflammation of the trachea'],correctAnswer:'B',explanation:'A pleural effusion of <strong>blood</strong> is termed hemothorax. Option C (air) is pneumothorax. A is bronchitis; D is tracheitis.',system:'respiratory'},
+  {id:27,section:'mcq',stem:'Which of the following statements correctly compares the right and left lungs?',options:['A. The left lung has three lobes and a cardiac notch','B. The right lung is smaller and lighter','C. The right lung has a curved anterior border, while the left is straight','D. The right lung has two fissures and three lobes'],correctAnswer:'D',explanation:'The <strong>right lung</strong> has two fissures (oblique and horizontal) and three lobes; its anterior border is straight and it is larger/heavier.',system:'respiratory'},
+  {id:28,section:'mcq',stem:'Which layer of the blood vessel wall contains smooth muscle and is the largest in arteries?',options:['A. Tunica intima','B. Tunica media','C. Tunica adventitia','D. Serosa'],correctAnswer:'B',explanation:'<strong>Tunica Media</strong> is largest in arteries. It contains smooth muscle and elastic fibers. Tunica adventitia is largest in veins.',system:'cardiovascular'},
+  {id:29,section:'mcq',stem:'What is the functional significance of the greater and lesser omenta?',options:['A. They are ligaments that bind the liver to the diaphragm','B. They are mesenteries connected to the curvatures of the stomach','C. They carry bile from the gallbladder','D. They separate the right and left lobes of the liver'],correctAnswer:'B',explanation:'The greater and lesser omenta are <strong>mesenteries</strong> that connect to the greater and lesser curvatures of the stomach.',system:'digestive'},
+  {id:30,section:'mcq',stem:'In intramembranous ossification, the bone forms directly from which tissue?',options:['A. Hyaline cartilage','B. Fibrous connective tissue membrane','C. Osteons','D. Yellow bone marrow'],correctAnswer:'B',explanation:'Intramembranous ossification occurs within a <strong>fibrous connective tissue membrane</strong>. Endochondral ossification uses a cartilage model.',system:'skeletal'},
+
+  // FILL IN THE BLANK
+  {id:31,section:'fillblank',stem:'The nasal mucosa is lined by two types of epithelium: the inferior two-thirds is ___ epithelium, while the superior one-third is olfactory epithelium.',correctAnswer:'respiratory',explanation:'The inferior 2/3 of the nasal mucosa is the <strong>respiratory epithelium</strong> (pseudostratified ciliated columnar with goblet cells), responsible for air conditioning.',system:'respiratory'},
+  {id:32,section:'fillblank',stem:'The carina, the point of tracheal bifurcation, is located approximately at the level of vertebra ___.',correctAnswer:'T5',explanation:'The carina is located at approximately <strong>T5</strong> or the Angle of Louis. This is an important anatomical landmark.',system:'respiratory'},
+  {id:33,section:'fillblank',stem:'The type of capillary found in the liver and spleen, which has large gaps in its wall, is called a ___.',correctAnswer:'sinusoid',explanation:'<strong>Sinusoids</strong> (discontinuous capillaries) are found in the liver, spleen, and bone marrow. They have large openings allowing passage of cells and large proteins.',system:'cardiovascular'},
+  {id:34,section:'fillblank',stem:'The space between the parietal and visceral layers of the pleura is known as the ___.',correctAnswer:'pleural cavity',explanation:'The <strong>pleural cavity</strong> is the space between the parietal and visceral layers. It contains serous fluid to reduce friction during breathing.',system:'respiratory'},
+  {id:35,section:'fillblank',stem:'The heart valve that prevents backflow from the right ventricle into the right atrium is the ___ valve.',correctAnswer:'tricuspid',explanation:'The <strong>tricuspid</strong> valve (right AV valve) closes during ventricular systole to prevent regurgitation into the right atrium.',system:'cardiovascular'},
+  {id:36,section:'fillblank',stem:'The thickest layer of the heart wall, composed of cardiac muscle, is the ___.',correctAnswer:'myocardium',explanation:'The <strong>myocardium</strong> is the middle, muscular layer of the heart wall responsible for contraction.',system:'cardiovascular'},
+  {id:37,section:'fillblank',stem:'In the upper respiratory tract, the air passages outside the chest cavity include the nose, nasal cavities, pharynx, larynx, and upper ___.',correctAnswer:'trachea',explanation:'The upper respiratory tract consists of parts outside the chest cavity, including the upper <strong>trachea</strong>. The lower tract includes the lower trachea, bronchi, and lungs.',system:'respiratory'},
+  {id:38,section:'fillblank',stem:'The smooth muscle cells of blood vessels that regulate blood flow are innervated by the ___ nervous system.',correctAnswer:'autonomic',explanation:'The change in blood flow through vessels is regulated by <strong>autonomic</strong> motor nerves that innervate the smooth muscle cells.',system:'cardiovascular'},
+  {id:39,section:'fillblank',stem:'The lymph duct that drains lymph from the upper right quarter of the body is the ___.',correctAnswer:'right lymphatic duct',explanation:'The <strong>right lymphatic duct</strong> drains the upper right quarter of the body. It is formed by the union of the right jugular, subclavian, and bronchomediastinal trunks.',system:'lymphatic'},
+  {id:40,section:'fillblank',stem:'The process of bone formation that occurs within a cartilage model is called ___ ossification.',correctAnswer:'endochondral',explanation:'<strong>Endochondral</strong> ossification means "within cartilage." Most bones of the skeleton (limbs, vertebrae) develop this way.',system:'skeletal'},
+
+  // SHORT ANSWER
+  {id:41,section:'shortanswer',stem:'Explain why the right primary bronchus is a more common site for aspirated foreign objects than the left.',correctAnswer:'The right primary bronchus is more vertical, shorter, and wider than the left, so inhaled objects tend to pass into it more easily due to gravity and airflow dynamics.',explanation:'The right primary bronchus is <strong>more vertical, shorter, and wider</strong> than the left. This anatomy makes it a gravity-favored path for accidental inhalation of foreign bodies.',system:'respiratory'},
+  {id:42,section:'shortanswer',stem:'Differentiate between external respiration and internal respiration as defined in the respiratory system.',correctAnswer:'External respiration: gas exchange between alveolar air and blood in the lungs (O₂ loading, CO₂ unloading). Internal respiration: gas exchange between blood and tissue cells in systemic capillaries (O₂ unloading, CO₂ loading).',explanation:'<strong>External respiration</strong>: gas exchange between alveolar air and blood in lungs. <strong>Internal respiration</strong>: gas exchange between blood and tissue cells in systemic capillaries.',system:'respiratory'},
+  {id:43,section:'shortanswer',stem:'Describe the histological difference between Type I and Type II alveolar cells and their respective functions.',correctAnswer:'Type I: simple squamous epithelial cells forming the majority of the alveolar wall — designed for rapid gas diffusion. Type II (septal cells): fewer, cuboidal cells that secrete surfactant, reducing surface tension and preventing alveolar collapse.',explanation:'<strong>Type I alveolar cells</strong> are predominant, simple squamous epithelial cells for gas diffusion. <strong>Type II (septal cells)</strong> are fewer, cuboidal, and secrete surfactant.',system:'respiratory'},
+  {id:44,section:'shortanswer',stem:'How does the structural arrangement of fascicles in a multipennate muscle (like the deltoid) affect its function compared to a parallel muscle?',correctAnswer:'A multipennate muscle has fibers arranged obliquely to multiple sides of a central tendon — powerful force generator with limited range. A parallel muscle has long fibers running the length of the muscle — greater range of motion but less force.',explanation:'Pennation increases physiological cross-sectional area at the expense of fiber length, <strong>trading speed and excursion for strength</strong>. The deltoid is a classic multipennate example.',system:'muscular'},
+  {id:45,section:'shortanswer',stem:'What is the clinical importance of the vertebral level of the carina?',correctAnswer:'The carina at T5 (Angle of Louis) is key during bronchoscopy and intubation. An endotracheal tube must be placed above the carina to ventilate both lungs. Stimulation of the carina also triggers a strong cough reflex.',explanation:'The carina at <strong>T5</strong> guides endotracheal tube placement during intubation. It is also highly sensitive and stimulation triggers a cough reflex.',system:'respiratory'},
+  {id:46,section:'shortanswer',stem:'Using anatomical terms of relationship, describe the position of the stomach relative to the diaphragm and the spleen.',correctAnswer:'The stomach is inferior to the diaphragm and anterior to the spleen (and pancreas).',explanation:'The stomach is <strong>inferior</strong> to the diaphragm and <strong>anterior</strong> to the spleen and pancreas.',system:'digestive'},
+  {id:47,section:'shortanswer',stem:'A 65-year-old man fractures his hip through the femoral neck. Explain why this injury could disrupt blood supply to the femoral head and affect hematopoiesis.',correctAnswer:'A fracture through the femoral neck can damage blood vessels (e.g., medial circumflex femoral artery) supplying the femoral head, causing avascular necrosis. Red bone marrow in the femoral head epiphysis — the site of hematopoiesis — would be lost. Other bones (sternum, ribs, vertebrae) compensate.',explanation:'Red bone marrow is the chief blood-cell forming organ, located in spongy bone of the epiphysis of long bones. Vascular injury leads to <strong>avascular necrosis</strong> and loss of that marrow site.',system:'skeletal'},
+  {id:48,section:'shortanswer',stem:'A patient has a gastric ulcer in the pyloric region. Which cell type, when malfunctioning, can lead to excessive acid secretion, and why?',correctAnswer:'Overactive parietal (oxyntic) cells secrete excess HCl, overwhelming mucosal defenses. G cells secreting excess gastrin (hypergastrinemia) also stimulate parietal cells, contributing to acid hypersecretion and ulceration.',explanation:'<strong>Parietal (oxyntic) cells</strong> secrete HCl. Overstimulation increases acid output. G cells secreting gastrin can further drive parietal cell hypersecretion.',system:'digestive'},
+  {id:49,section:'shortanswer',stem:'A newborn presents with scalp swelling that crosses suture lines. Is this more likely a caput succedaneum or a cephalohematoma? Explain using your knowledge of fontanels and sutures.',correctAnswer:'Caput succedaneum. The fluid is superficial to the periosteum and crosses suture lines freely. A cephalohematoma is subperiosteal and limited to the boundaries of a single bone by the sutures.',explanation:'<strong>Caput succedaneum</strong> crosses suture lines (superficial to periosteum). <strong>Cephalohematoma</strong> respects suture lines (subperiosteal). Key differentiator for clinical practice.',system:'skeletal'},
+  {id:50,section:'shortanswer',stem:'A patient has an obstruction of the thoracic duct just below the diaphragm. Which body regions will likely develop lymphedema?',correctAnswer:'Both lower limbs, the pelvis, abdominal organs, and the left side of the head, neck, and left upper limb will develop lymphedema. The right upper quadrant (drained by the right lymphatic duct) is spared.',explanation:'The thoracic duct drains everything below the diaphragm plus the left upper quadrant. Obstruction causes <strong>lymphedema</strong> in all these territories. The right lymphatic duct territory is spared.',system:'lymphatic'},
+];
+
+// =====================================================================
+// APP STATE
+// =====================================================================
+const state = {
+  currentSection: 'all',
+  answered: {},   // id -> {correct:bool, userAnswer}
+  marked: new Set(JSON.parse(localStorage.getItem('markedQuestions') || '[]')),
+  quizMode: false,
+  quizOrder: [],
+  showReview: false,
+  searchTerm: '',
+  darkMode: true,
+};
+
+// =====================================================================
+// THREE.JS 3D VIEWER
+// =====================================================================
+let scene, camera, renderer, currentModel, animationId, autoRotate=true;
+const modelsBySystem = {
+  cardiovascular: buildHeart,
+  respiratory:    buildLungs,
+  digestive:      buildDigestive,
+  skeletal:       buildSkeleton,
+  muscular:       buildMuscle,
+  lymphatic:      buildLymphatic,
+  general:        buildGeneral,
+};
+
+function initThree(){
+  const canvas = document.getElementById('three-canvas');
+  if(!canvas) return;
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0f1420);
+
+  const w=canvas.offsetWidth, h=canvas.offsetHeight||300;
+  camera = new THREE.PerspectiveCamera(45, w/h, 0.1, 100);
+  camera.position.set(0,0,4);
+
+  renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
+  renderer.setSize(w, Math.max(h,280));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+
+  // Lights
+  const amb = new THREE.AmbientLight(0xffffff, 0.4);
+  scene.add(amb);
+  const dir = new THREE.DirectionalLight(0x4f9cf9, 1.2);
+  dir.position.set(3,4,3);
+  scene.add(dir);
+  const dir2 = new THREE.DirectionalLight(0xa78bfa, 0.6);
+  dir2.position.set(-3,-2,2);
+  scene.add(dir2);
+  const pt = new THREE.PointLight(0xf5c842, 0.5, 10);
+  pt.position.set(0,2,2);
+  scene.add(pt);
+
+  loadModelForSystem('cardiovascular');
+
+  // Orbit controls
+  let isDragging=false, prevMouse={x:0,y:0};
+  canvas.addEventListener('mousedown',e=>{isDragging=true;prevMouse={x:e.clientX,y:e.clientY}});
+  canvas.addEventListener('mouseup',()=>isDragging=false);
+  canvas.addEventListener('mousemove',e=>{
+    if(!isDragging||!currentModel) return;
+    const dx=(e.clientX-prevMouse.x)*0.01;
+    const dy=(e.clientY-prevMouse.y)*0.01;
+    currentModel.rotation.y+=dx;
+    currentModel.rotation.x+=dy;
+    prevMouse={x:e.clientX,y:e.clientY};
+  });
+  canvas.addEventListener('wheel',e=>{
+    camera.position.z=Math.max(1.5,Math.min(8,camera.position.z+e.deltaY*0.005));
+  },{passive:true});
+
+  // Touch
+  let lastTouch=null;
+  canvas.addEventListener('touchstart',e=>{lastTouch={x:e.touches[0].clientX,y:e.touches[0].clientY}});
+  canvas.addEventListener('touchmove',e=>{
+    if(!lastTouch||!currentModel) return;
+    const dx=(e.touches[0].clientX-lastTouch.x)*0.01;
+    const dy=(e.touches[0].clientY-lastTouch.y)*0.01;
+    currentModel.rotation.y+=dx;
+    currentModel.rotation.x+=dy;
+    lastTouch={x:e.touches[0].clientX,y:e.touches[0].clientY};
+    e.preventDefault();
+  },{passive:false});
+
+  animate();
+  window.addEventListener('resize',()=>{
+    const w2=canvas.offsetWidth,h2=canvas.offsetHeight||300;
+    renderer.setSize(w2,Math.max(h2,280));
+    camera.aspect=w2/Math.max(h2,280);
+    camera.updateProjectionMatrix();
+  });
+}
+
+function animate(){
+  animationId=requestAnimationFrame(animate);
+  if(currentModel&&autoRotate) currentModel.rotation.y+=0.005;
+  renderer.render(scene,camera);
+}
+
+function clearModel(){
+  if(currentModel){scene.remove(currentModel);currentModel=null;}
+}
+
+function loadModelForSystem(sys){
+  clearModel();
+  const builder = modelsBySystem[sys]||buildGeneral;
+  currentModel = builder();
+  scene.add(currentModel);
+  document.getElementById('viewerSystem').textContent = sys.charAt(0).toUpperCase()+sys.slice(1)+' System';
+}
+
+let modelCycle=['cardiovascular','respiratory','digestive','skeletal','muscular','lymphatic'];
+let modelCycleIdx=0;
+function cycleModel(){modelCycleIdx=(modelCycleIdx+1)%modelCycle.length;loadModelForSystem(modelCycle[modelCycleIdx]);}
+function toggleAutoRotate(){autoRotate=!autoRotate;}
+function resetCamera(){camera.position.set(0,0,4);if(currentModel){currentModel.rotation.set(0,0,0);}}
+
+// ---- 3D Model Builders ----
+function mat(color,emissive=0x000000,metalness=0.3,roughness=0.5){
+  return new THREE.MeshStandardMaterial({color,emissive,metalness,roughness});
+}
+
+function buildHeart(){
+  const g=new THREE.Group();
+  // Main heart body
+  const body=new THREE.Mesh(new THREE.SphereGeometry(0.7,32,32),mat(0xc0392b,0x7b241c));
+  body.scale.set(1,1.1,0.85);
+  g.add(body);
+  // Aorta
+  const aorta=new THREE.Mesh(new THREE.CylinderGeometry(0.12,0.12,0.7,12),mat(0xe74c3c,0x7b241c));
+  aorta.position.set(0.15,0.75,0);
+  g.add(aorta);
+  // Pulmonary
+  const pulm=new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.1,0.5,12),mat(0x3498db,0x1a5276));
+  pulm.position.set(-0.15,0.75,0.1);
+  g.add(pulm);
+  // Ventricles
+  const lv=new THREE.Mesh(new THREE.SphereGeometry(0.35,16,16),mat(0xe74c3c,0x7b241c));
+  lv.position.set(-0.2,-0.3,0);
+  g.add(lv);
+  const rv=new THREE.Mesh(new THREE.SphereGeometry(0.3,16,16),mat(0x3498db,0x1a5276));
+  rv.position.set(0.25,-0.2,0.1);
+  g.add(rv);
+  // Coronary vessel hint
+  for(let i=0;i<8;i++){
+    const angle=i*Math.PI/4;
+    const seg=new THREE.Mesh(new THREE.TorusGeometry(0.65,0.025,6,12,Math.PI/3),mat(0xf5c842,0x9a7d0a));
+    seg.rotation.z=angle;
+    g.add(seg);
+  }
+  return g;
+}
+
+function buildLungs(){
+  const g=new THREE.Group();
+  // Right lung (3 lobes)
+  const rl=new THREE.Mesh(new THREE.SphereGeometry(0.55,20,20),mat(0xf39c12,0x9a6a00));
+  rl.position.set(0.65,0,0);rl.scale.set(0.85,1.3,0.7);
+  g.add(rl);
+  // Left lung (2 lobes, smaller)
+  const ll=new THREE.Mesh(new THREE.SphereGeometry(0.5,20,20),mat(0xe67e22,0x9a6a00));
+  ll.position.set(-0.6,0.05,0);ll.scale.set(0.75,1.2,0.7);
+  g.add(ll);
+  // Trachea
+  const tr=new THREE.Mesh(new THREE.CylinderGeometry(0.08,0.08,0.8,12),mat(0xecf0f1,0x808b96));
+  tr.position.set(0,0.9,0);
+  g.add(tr);
+  // Bronchi
+  const lb=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,0.5,10),mat(0xecf0f1,0x808b96));
+  lb.position.set(-0.35,0.48,0);lb.rotation.z=0.6;
+  g.add(lb);
+  const rb=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.07,0.4,10),mat(0xecf0f1,0x808b96));
+  rb.position.set(0.3,0.52,0);rb.rotation.z=-0.3;
+  g.add(rb);
+  // Alveoli clusters
+  for(let i=0;i<6;i++){
+    const al=new THREE.Mesh(new THREE.SphereGeometry(0.08,8,8),mat(0xf5cba7,0x9a6a00,0,0.8));
+    al.position.set((Math.random()-0.5)*0.8,(Math.random()-0.5)*0.8,(Math.random()-0.5)*0.4);
+    g.add(al);
+  }
+  return g;
+}
+
+function buildDigestive(){
+  const g=new THREE.Group();
+  // Stomach
+  const st=new THREE.Mesh(new THREE.SphereGeometry(0.5,20,20),mat(0x8e44ad,0x4a235a));
+  st.position.set(-0.2,0.4,0);st.scale.set(1.2,0.8,0.7);
+  g.add(st);
+  // Small intestine
+  const points=[];
+  for(let i=0;i<30;i++){
+    const t=i/29;
+    points.push(new THREE.Vector3(Math.sin(t*10)*0.4,t*1.5-0.8,Math.cos(t*10)*0.2));
+  }
+  const curve=new THREE.CatmullRomCurve3(points);
+  const si=new THREE.Mesh(new THREE.TubeGeometry(curve,60,0.07,8,false),mat(0xd7bde2,0x4a235a));
+  g.add(si);
+  // Large intestine frame
+  const frames=[[-0.6,0.5,0],[0.6,0.5,0],[0.6,-0.5,0],[-0.6,-0.5,0]];
+  for(let i=0;i<frames.length;i++){
+    const s=frames[i],e=frames[(i+1)%frames.length];
+    const mid=[(s[0]+e[0])/2,(s[1]+e[1])/2,0];
+    const li=new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.1,Math.hypot(e[0]-s[0],e[1]-s[1]),10),mat(0x7d3c98,0x4a235a));
+    li.position.set(...mid);
+    li.rotation.z=Math.atan2(e[1]-s[1],e[0]-s[0]);
+    g.add(li);
+  }
+  // Liver
+  const liv=new THREE.Mesh(new THREE.SphereGeometry(0.38,16,16),mat(0xa93226,0x641e16));
+  liv.position.set(0.4,0.8,0);liv.scale.set(1.3,0.7,0.8);
+  g.add(liv);
+  return g;
+}
+
+function buildSkeleton(){
+  const g=new THREE.Group();
+  // Skull
+  const skull=new THREE.Mesh(new THREE.SphereGeometry(0.35,16,16),mat(0xf5f5dc,0x808080,0.1,0.7));
+  skull.position.set(0,1.5,0);
+  g.add(skull);
+  // Spine
+  for(let i=0;i<10;i++){
+    const v=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.09,0.1),mat(0xf0e68c,0x808080,0.1,0.7));
+    v.position.set(0,1.1-i*0.13,0);
+    g.add(v);
+  }
+  // Ribcage
+  for(let i=0;i<6;i++){
+    const rib=new THREE.Mesh(new THREE.TorusGeometry(0.35,0.04,8,20,Math.PI),mat(0xddd8b8,0x808080,0.1,0.7));
+    rib.position.set(0,0.8-i*0.1,0);
+    rib.rotation.x=Math.PI/2;
+    g.add(rib);
+  }
+  // Pelvis
+  const pelvis=new THREE.Mesh(new THREE.TorusGeometry(0.35,0.1,8,20),mat(0xf0e68c,0x808080,0.1,0.7));
+  pelvis.position.set(0,-0.4,0);
+  pelvis.rotation.x=Math.PI/2;
+  g.add(pelvis);
+  // Femur sticks
+  [-0.2,0.2].forEach(x=>{
+    const f=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.07,0.9,10),mat(0xddd8b8,0x808080,0.1,0.7));
+    f.position.set(x,-0.95,0);
+    g.add(f);
+  });
+  return g;
+}
+
+function buildMuscle(){
+  const g=new THREE.Group();
+  // Biceps
+  const bic=new THREE.Mesh(new THREE.CylinderGeometry(0.15,0.1,0.9,12),mat(0xe74c3c,0x7b241c,0.2,0.6));
+  bic.position.set(-0.5,0.2,0);bic.rotation.z=-0.3;
+  g.add(bic);
+  // Deltoid
+  const delt=new THREE.Mesh(new THREE.SphereGeometry(0.25,12,12),mat(0xc0392b,0x7b241c,0.2,0.6));
+  delt.position.set(-0.5,0.75,0);delt.scale.set(1.2,0.8,0.8);
+  g.add(delt);
+  // Rectus abdominis
+  for(let i=0;i<4;i++){
+    const rect=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.15,0.1),mat(0xe74c3c,0x7b241c,0.2,0.6));
+    rect.position.set(0.1-0.2*(i%2),0.3-Math.floor(i/2)*0.2,0.3);
+    g.add(rect);
+  }
+  // Fascia lines
+  for(let i=0;i<5;i++){
+    const f=new THREE.Mesh(new THREE.CylinderGeometry(0.01,0.01,0.4,6),mat(0xf5c842,0x9a7d0a));
+    f.position.set(0.3*Math.cos(i*1.2),0.3*Math.sin(i*1.2),0.2);
+    f.rotation.z=i*0.5;
+    g.add(f);
+  }
+  return g;
+}
+
+function buildLymphatic(){
+  const g=new THREE.Group();
+  // Main duct
+  const td=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,2.5,10),mat(0x1abc9c,0x0e6655));
+  td.position.set(-0.2,0,0);
+  g.add(td);
+  // Nodes
+  const nodePos=[[0.3,0.7,0],[0.4,-0.2,0],[-0.5,0.1,0],[0.2,-0.8,0],[0.5,0.3,0],[-0.3,-0.5,0]];
+  nodePos.forEach(p=>{
+    const n=new THREE.Mesh(new THREE.SphereGeometry(0.1,12,12),mat(0x16a085,0x0e6655));
+    n.position.set(...p);
+    g.add(n);
+    // Connection line
+    const pts=[new THREE.Vector3(...p),new THREE.Vector3(-0.2,p[1],0)];
+    const curve=new THREE.CatmullRomCurve3(pts);
+    const tube=new THREE.Mesh(new THREE.TubeGeometry(curve,8,0.02,6,false),mat(0x1abc9c,0x0e6655));
+    g.add(tube);
+  });
+  return g;
+}
+
+function buildGeneral(){
+  const g=new THREE.Group();
+  // Human silhouette with orbiting elements
+  const torso=new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.25,1.2,16),mat(0x4f9cf9,0x1a5276,0.3,0.4));
+  g.add(torso);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(0.25,16,16),mat(0x4f9cf9,0x1a5276,0.3,0.4));
+  head.position.y=0.85;g.add(head);
+  const orbit=new THREE.Mesh(new THREE.TorusGeometry(0.8,0.02,8,40),mat(0xa78bfa,0x4a235a));
+  orbit.rotation.x=Math.PI/4;g.add(orbit);
+  const orbit2=new THREE.Mesh(new THREE.TorusGeometry(0.8,0.02,8,40),mat(0xf5c842,0x9a7d0a));
+  orbit2.rotation.x=-Math.PI/4;orbit2.rotation.y=Math.PI/3;g.add(orbit2);
+  // DNA helix
+  for(let i=0;i<20;i++){
+    const t=i/20*Math.PI*4;
+    const s1=new THREE.Mesh(new THREE.SphereGeometry(0.04,6,6),mat(0x3ecf8e,0x1e8449));
+    s1.position.set(Math.cos(t)*0.12,-0.8+i*0.08,Math.sin(t)*0.12);
+    g.add(s1);
+    const s2=new THREE.Mesh(new THREE.SphereGeometry(0.04,6,6),mat(0xf1505a,0x922b21));
+    s2.position.set(Math.cos(t+Math.PI)*0.12,-0.8+i*0.08,Math.sin(t+Math.PI)*0.12);
+    g.add(s2);
+  }
+  return g;
+}
+
+// =====================================================================
+// UI RENDERING
+// =====================================================================
+function getFilteredQuestions(){
+  let qs=[...questions];
+  if(state.showReview) qs=qs.filter(q=>state.marked.has(q.id));
+  if(state.searchTerm) qs=qs.filter(q=>q.stem.toLowerCase().includes(state.searchTerm)||(q.explanation||'').toLowerCase().includes(state.searchTerm));
+  if(state.currentSection!=='all') qs=qs.filter(q=>q.section===state.currentSection);
+  if(state.quizMode) qs=state.quizOrder.filter(id=>qs.find(q=>q.id===id)).map(id=>qs.find(q=>q.id===id));
+  return qs;
+}
+
+function render(){
+  renderNav();
+  renderMain();
+  updateScore();
+}
+
+function renderNav(){
+  ['truefalse','mcq','fillblank','shortanswer'].forEach(sec=>{
+    const container=document.getElementById('nav-'+sec);
+    if(!container) return;
+    container.innerHTML='';
+    const sectionQs=questions.filter(q=>q.section===sec);
+    sectionQs.forEach(q=>{
+      const div=document.createElement('div');
+      const ans=state.answered[q.id];
+      const isMarked=state.marked.has(q.id);
+      let cls='nav-item';
+      if(ans) cls+=ans.correct?' answered':' incorrect';
+      if(isMarked) cls+=' marked';
+      div.className=cls;
+      div.setAttribute('tabindex','0');
+      div.setAttribute('role','button');
+      div.setAttribute('aria-label',`Question ${q.id}`);
+      div.innerHTML=`<span class="nav-dot"></span><span>Q${q.id}</span><span class="nav-badge">${ans?'done':'—'}</span>`;
+      div.onclick=()=>scrollToQuestion(q.id);
+      div.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')scrollToQuestion(q.id);}
+      container.appendChild(div);
+    });
+  });
+}
+
+function scrollToQuestion(id){
+  const el=document.getElementById(`q-${id}`);
+  if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.style.boxShadow=`0 0 0 2px var(--accent)`;setTimeout(()=>el.style.boxShadow='',1500);}
+}
+
+function renderMain(){
+  const qs=getFilteredQuestions();
+  const main=document.getElementById('mainContent');
+
+  let html='';
+
+  // Quiz banner
+  if(state.quizMode){
+    const total=qs.length;
+    const done=qs.filter(q=>state.answered[q.id]).length;
+    html+=`<div class="quiz-banner">
+      <div>
+        <div class="quiz-banner-text">⚡ QUIZ MODE — ${done}/${total} answered</div>
+        ${done===total?`<div style="font-size:0.8rem;color:var(--text3);margin-top:2px">All done! View your results.</div>`:''}
+      </div>
+      <div style="display:flex;gap:8px">
+        ${done===total?`<button class="quiz-start-btn" style="padding:8px 16px;font-size:0.8rem" onclick="showResults()">View Results</button>`:''}
+        <button class="exit-quiz-btn" onclick="exitQuizMode()">Exit Quiz</button>
+      </div>
+    </div>`;
+  }
+
+  // Search/review header
+  if(state.showReview){
+    html+=`<div class="section-header">
+      <div class="section-icon-big">⭐</div>
+      <div>
+        <div class="section-title">Marked for Review</div>
+        <div class="section-desc">${qs.length} question${qs.length!==1?'s':''} saved</div>
+      </div>
+    </div>`;
+  } else if(state.searchTerm){
+    html+=`<div class="section-header">
+      <div class="section-icon-big">🔍</div>
+      <div>
+        <div class="section-title">Search Results</div>
+        <div class="section-desc">${qs.length} match${qs.length!==1?'es':''} for "${state.searchTerm}"</div>
+      </div>
+    </div>`;
+  } else {
+    const sections={
+      all:{icon:'📚',title:'All Questions',desc:'50 questions across all sections'},
+      truefalse:{icon:'☑️',title:'True / False',desc:'10 questions — Determine fact from misconception'},
+      mcq:{icon:'🔘',title:'Multiple Choice',desc:'20 questions — Select the single best answer'},
+      fillblank:{icon:'✏️',title:'Fill in the Blank',desc:'10 questions — Complete the anatomical statement'},
+      shortanswer:{icon:'📝',title:'Short Answer',desc:'10 questions — Demonstrate clinical reasoning'},
+    };
+    const info=sections[state.currentSection]||sections.all;
+    html+=`<div class="section-header">
+      <div class="section-icon-big">${info.icon}</div>
+      <div>
+        <div class="section-title">${info.title}</div>
+        <div class="section-desc">${info.desc}</div>
+      </div>
+    </div>`;
+    // Section tabs
+    html+=`<div class="section-tabs" role="tablist">
+      ${Object.entries(sections).map(([k,v])=>`
+        <button class="section-tab${state.currentSection===k?' active':''}" role="tab" aria-selected="${state.currentSection===k}" onclick="setSection('${k}')">${v.icon} ${v.title.split(' ')[0]}</button>
+      `).join('')}
+    </div>`;
+  }
+
+  // Progress
+  const gradeableQs=questions.filter(q=>q.section!=='shortanswer');
+  const answeredCount=Object.keys(state.answered).filter(id=>gradeableQs.find(q=>q.id==id)).length;
+  html+=`<div class="progress-wrap">
+    <div class="progress-bar-outer"><div class="progress-bar-inner" style="width:${gradeableQs.length?Math.round(answeredCount/gradeableQs.length*100):0}%"></div></div>
+    <div class="progress-label">${answeredCount} / ${gradeableQs.length} graded</div>
+  </div>`;
+
+  if(!qs.length){
+    html+=`<div class="empty-state"><h3>No questions found</h3><p>Try a different search or clear your filters.</p></div>`;
+  } else {
+    qs.forEach(q=>{ html+=renderQuestion(q); });
+  }
+
+  main.innerHTML=html;
+  attachEvents();
+}
+
+function renderQuestion(q){
+  const ans=state.answered[q.id];
+  const isMarked=state.marked.has(q.id);
+  const tagLabels={truefalse:'True/False',mcq:'MCQ',fillblank:'Fill in Blank',shortanswer:'Short Answer'};
+  let cardCls='q-card';
+  if(ans) cardCls+=ans.correct?' answered-correct':' answered-wrong';
+
+  let body='';
+  if(q.section==='truefalse') body=renderTF(q,ans);
+  else if(q.section==='mcq') body=renderMCQ(q,ans);
+  else if(q.section==='fillblank') body=renderFill(q,ans);
+  else if(q.section==='shortanswer') body=renderShort(q,ans);
+
+  let expl='';
+  if(ans||q.section==='shortanswer'&&ans){
+    expl=`<div class="explanation"><span class="expl-label">Explanation</span>${q.explanation}</div>`;
+  }
+
+  return `<div class="${cardCls}" id="q-${q.id}" data-id="${q.id}" data-system="${q.system}">
+    <div class="q-meta">
+      <span class="q-num">Q${q.id} of 50</span>
+      <span class="q-tag ${q.section}">${tagLabels[q.section]}</span>
+      <button class="mark-btn${isMarked?' marked':''}" onclick="toggleMark(${q.id})" aria-label="${isMarked?'Unmark':'Mark for review'}" title="${isMarked?'Remove mark':'Mark for review'}">
+        ${isMarked?'⭐':'☆'}
+      </button>
+    </div>
+    <div class="q-stem">${q.stem}</div>
+    ${body}
+    ${expl}
+  </div>`;
+}
+
+function renderTF(q,ans){
+  const trueActive=ans&&ans.userAnswer===true;
+  const falseActive=ans&&ans.userAnswer===false;
+  const trueCorrect=q.correctAnswer===true;
+
+  let trueCls='tf-btn';
+  let falseCls='tf-btn';
+  if(ans){
+    trueCls+=trueActive?(trueCorrect?' selected-correct':' selected-wrong'):(trueCorrect?' correct':'');
+    falseCls+=falseActive?(!trueCorrect?' selected-correct':' selected-wrong'):(!trueCorrect?' correct':'');
+  }
+
+  const disabled=ans?'disabled':'';
+  let badge='';
+  if(ans) badge=`<div class="feedback-badge ${ans.correct?'correct':'wrong'}">${ans.correct?'✓ Correct':'✗ Incorrect'}</div>`;
+
+  return `<div class="tf-buttons">
+    <button class="${trueCls}" ${disabled} onclick="answerTF(${q.id},true)" aria-label="Answer True">✓ True</button>
+    <button class="${falseCls}" ${disabled} onclick="answerTF(${q.id},false)" aria-label="Answer False">✗ False</button>
+  </div>${badge}`;
+}
+
+function renderMCQ(q,ans){
+  const letters=['A','B','C','D'];
+  let opts='';
+  q.options.forEach((opt,i)=>{
+    const letter=letters[i];
+    let cls='mcq-opt';
+    if(ans){
+      cls+=' disabled';
+      if(letter===q.correctAnswer) cls+=' correct';
+      else if(letter===ans.userAnswer) cls+=' wrong';
+    }
+    opts+=`<div class="${cls}" onclick="answerMCQ(${q.id},'${letter}')" role="button" tabindex="${ans?-1:0}" aria-label="Option ${letter}: ${opt.substring(3)}" onkeydown="if(!this.classList.contains('disabled')&&(event.key==='Enter'||event.key===' '))answerMCQ(${q.id},'${letter}')">
+      <span class="opt-letter">${letter}</span>
+      <span>${opt.substring(3)}</span>
+    </div>`;
+  });
+  let badge='';
+  if(ans) badge=`<div class="feedback-badge ${ans.correct?'correct':'wrong'}">${ans.correct?'✓ Correct':'✗ Incorrect — Correct: '+q.correctAnswer}</div>`;
+  return `<div class="mcq-options">${opts}</div>${badge}`;
+}
+
+function renderFill(q,ans){
+  const disabled=ans?'disabled':'';
+  let result='';
+  if(ans){
+    result=`<div class="feedback-badge ${ans.correct?'correct':'wrong'}">${ans.correct?'✓ Correct!':'✗ Incorrect'}</div>`;
+    if(!ans.correct) result+=`<div class="correct-ans-reveal">Correct answer: <span>${q.correctAnswer}</span></div>`;
+  }
+  return `<div class="fill-row">
+    <input class="fill-input" type="text" id="fill-${q.id}" placeholder="Type your answer…" value="${ans?ans.userAnswer:''}" ${disabled} aria-label="Answer for question ${q.id}" onkeydown="if(event.key==='Enter')submitFill(${q.id})">
+    <button class="submit-btn" ${disabled} onclick="submitFill(${q.id})" aria-label="Submit answer">Submit</button>
+  </div>${result}`;
+}
+
+function renderShort(q,ans){
+  const answered=ans&&ans.shown;
+  return `<textarea class="short-area" id="short-${q.id}" placeholder="Write your answer here…" aria-label="Short answer for question ${q.id}">${ans?ans.userAnswer:''}</textarea>
+    <button class="show-answer-btn" onclick="showShortAnswer(${q.id})" ${answered?'disabled':''} aria-label="Reveal model answer">
+      ${answered?'Answer Revealed':'👁 Show Model Answer'}
+    </button>
+    ${answered?`<div class="model-answer"><span class="model-answer-label">Model Answer</span>${q.correctAnswer}</div><div class="explanation"><span class="expl-label">Explanation</span>${q.explanation}</div>`:''}`;
+}
+
+// =====================================================================
+// INTERACTION HANDLERS
+// =====================================================================
+function attachEvents(){
+  // Observe question cards for 3D model updates
+  if(!window._observer){
+    window._observer=new IntersectionObserver(entries=>{
+      entries.forEach(e=>{
+        if(e.isIntersecting){
+          const sys=e.target.dataset.system;
+          if(sys&&currentModel) loadModelForSystem(sys);
+        }
+      });
+    },{threshold:0.5});
+  }
+  document.querySelectorAll('.q-card').forEach(el=>window._observer.observe(el));
+}
+
+function answerTF(id,val){
+  const q=questions.find(q=>q.id===id);
+  if(!q||state.answered[id]) return;
+  const correct=val===q.correctAnswer;
+  state.answered[id]={userAnswer:val,correct};
+  updateScore();
+  renderMain();
+  renderNav();
+}
+
+function answerMCQ(id,letter){
+  const q=questions.find(q=>q.id===id);
+  if(!q||state.answered[id]) return;
+  const correct=letter===q.correctAnswer;
+  state.answered[id]={userAnswer:letter,correct};
+  updateScore();
+  renderMain();
+  renderNav();
+}
+
+function submitFill(id){
+  const inp=document.getElementById('fill-'+id);
+  if(!inp) return;
+  const q=questions.find(q=>q.id===id);
+  const userVal=inp.value.trim().toLowerCase();
+  const corrects=q.correctAnswer.toLowerCase().split('/').map(s=>s.trim());
+  const correct=corrects.some(c=>userVal===c||userVal.includes(c)||c.includes(userVal));
+  state.answered[id]={userAnswer:inp.value.trim(),correct};
+  updateScore();
+  renderMain();
+  renderNav();
+}
+
+function showShortAnswer(id){
+  const ta=document.getElementById('short-'+id);
+  const q=questions.find(q=>q.id===id);
+  state.answered[id]={userAnswer:ta?ta.value:'',correct:null,shown:true};
+  renderMain();
+  renderNav();
+}
+
+function toggleMark(id){
+  if(state.marked.has(id)) state.marked.delete(id);
+  else state.marked.add(id);
+  localStorage.setItem('markedQuestions',JSON.stringify([...state.marked]));
+  document.getElementById('reviewCount').textContent=state.marked.size;
+  renderMain();
+  renderNav();
+}
+
+function updateScore(){
+  const gradeableQs=questions.filter(q=>q.section!=='shortanswer');
+  let correct=0,wrong=0;
+  gradeableQs.forEach(q=>{const a=state.answered[q.id];if(a){if(a.correct)correct++;else wrong++;}});
+  document.getElementById('scoreCorrect').textContent=correct;
+  document.getElementById('scoreWrong').textContent=wrong;
+  document.getElementById('scoreTotal').textContent=`${correct+wrong}/${gradeableQs.length}`;
+  document.getElementById('reviewCount').textContent=state.marked.size;
+}
+
+function setSection(sec){
+  state.currentSection=sec;
+  state.showReview=false;
+  state.searchTerm='';
+  document.getElementById('searchInput').value='';
+  renderMain();
+  renderNav();
+  document.getElementById('mainArea').scrollTop=0;
+}
+
+// =====================================================================
+// QUIZ MODE
+// =====================================================================
+function startQuizMode(){
+  // Reset
+  state.answered={};
+  state.quizMode=true;
+  state.currentSection='all';
+  state.showReview=false;
+  // Shuffle all
+  const ids=questions.map(q=>q.id);
+  for(let i=ids.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]];}
+  state.quizOrder=ids;
+  render();
+}
+
+function exitQuizMode(){
+  state.quizMode=false;
+  state.quizOrder=[];
+  render();
+}
+
+function showResults(){
+  const gradeableQs=questions.filter(q=>q.section!=='shortanswer');
+  let correct=0,wrong=0;
+  gradeableQs.forEach(q=>{const a=state.answered[q.id];if(a){if(a.correct)correct++;else wrong++;}});
+  const pct=gradeableQs.length?Math.round(correct/gradeableQs.length*100):0;
+  let grade='',emoji='';
+  if(pct>=90){grade='Excellent';emoji='🏆';}
+  else if(pct>=75){grade='Good';emoji='🎯';}
+  else if(pct>=60){grade='Passing';emoji='📈';}
+  else{grade='Needs Review';emoji='📚';}
+
+  document.getElementById('resultsSubtitle').textContent=`${emoji} ${grade} — ${pct}% score`;
+  document.getElementById('resultsGrid').innerHTML=`
+    <div class="result-card"><div class="result-num" style="color:var(--green)">${correct}</div><div class="result-label">Correct</div></div>
+    <div class="result-card"><div class="result-num" style="color:var(--red)">${wrong}</div><div class="result-label">Wrong</div></div>
+    <div class="result-card"><div class="result-num" style="color:var(--gold)">${pct}%</div><div class="result-label">Score</div></div>
+    <div class="result-card"><div class="result-num">${gradeableQs.length}</div><div class="result-label">Total Graded</div></div>
+  `;
+  document.getElementById('resultsModal').style.display='flex';
+}
+
+function closeModal(id){
+  document.getElementById(id).style.display='none';
+}
+
+// =====================================================================
+// THEME
+// =====================================================================
+function toggleTheme(){
+  state.darkMode=!state.darkMode;
+  document.body.classList.toggle('light',!state.darkMode);
+  document.getElementById('themeToggle').textContent=state.darkMode?'🌙':'☀️';
+  if(scene) scene.background=new THREE.Color(state.darkMode?0x0f1420:0xe8eef9);
+}
+
+// =====================================================================
+// INIT
+// =====================================================================
+document.addEventListener('DOMContentLoaded',()=>{
+  // Events
+  document.getElementById('themeToggle').onclick=toggleTheme;
+  document.getElementById('quizModeBtn').onclick=startQuizMode;
+  document.getElementById('reviewBtn').onclick=()=>{
+    state.showReview=!state.showReview;
+    state.searchTerm='';
+    document.getElementById('searchInput').value='';
+    render();
+  };
+
+  document.getElementById('searchInput').addEventListener('input',e=>{
+    state.searchTerm=e.target.value.trim().toLowerCase();
+    state.currentSection='all';
+    state.showReview=false;
+    renderMain();
+  });
+
+  document.getElementById('viewerToggle').onclick=()=>{
+    document.getElementById('viewerModal').style.display='flex';
+    initThreeModal();
+  };
+
+  document.getElementById('sidebarToggle').onclick=()=>{
+    const sb=document.getElementById('sidebar');
+    sb.style.display=sb.style.display==='none'?'flex':'none';
+  };
+
+  // Close modals on overlay click
+  document.getElementById('resultsModal').onclick=e=>{if(e.target===e.currentTarget)closeModal('resultsModal');};
+  document.getElementById('viewerModal').onclick=e=>{if(e.target===e.currentTarget)closeModal('viewerModal');};
+
+  // Keyboard shortcuts
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){closeModal('resultsModal');closeModal('viewerModal');}
+  });
+
+  initThree();
+  updateScore();
+  render();
+});
+
+// Modal viewer
+let modalScene,modalCamera,modalRenderer,modalModel;
+function initThreeModal(){
+  const canvas=document.getElementById('three-canvas-modal');
+  if(!canvas||canvas._init) return;
+  canvas._init=true;
+  modalScene=new THREE.Scene();
+  modalScene.background=new THREE.Color(0x0f1420);
+  const w=canvas.offsetWidth||500,h=canvas.offsetHeight||350;
+  modalCamera=new THREE.PerspectiveCamera(45,w/h,0.1,100);
+  modalCamera.position.set(0,0,4);
+  modalRenderer=new THREE.WebGLRenderer({canvas,antialias:true});
+  modalRenderer.setSize(w,h);
+  const amb=new THREE.AmbientLight(0xffffff,0.4);modalScene.add(amb);
+  const dir=new THREE.DirectionalLight(0x4f9cf9,1.2);dir.position.set(3,4,3);modalScene.add(dir);
+  modalModel=buildHeart();modalScene.add(modalModel);
+  (function loop(){requestAnimationFrame(loop);if(modalModel)modalModel.rotation.y+=0.01;modalRenderer.render(modalScene,modalCamera);})();
+}
+</script>
+</body>
+</html>
